@@ -1,24 +1,57 @@
 import math
 import sudokuclass as sudokuclass
-from random import randint
+from random import randint, shuffle
 
 def main():
-    solved = sudoku_solver()
-    for row in solved:
-        print(row)
-    # puzzle = sudoku_generator(9, 25)
+    # solved = sudoku_solver()
+    # for row in solved:
+    #     print(row)
+    # puzzle = sudoku_generator(9, 10)
     # for row in puzzle:
     #     print(row)
+    grid = [
+    [4, 2, 3, 7, 1, 5, 8, 6, 9],
+    [5, 8, 1, 9, 6, 4, 7, 2, 3],
+    [7, 9, 6, 3, 2, 8, 1, 4, 5],
+    [1, 4, 5, 2, 9, 3, 6, 7, 8],
+    [3, 7, 8, 1, 4, 6, 9, 5, 2],
+    [2, 6, 9, 5, 8, 7, 3, 1, 4],
+    [9, 5, 7, 4, 3, 1, 2, 8, 6],
+    [6, 3, 4, 8, 7, 2, 5, 9, 1],
+    [8, 1, 2, 6, 5, 9, 4, 3, 7]
+]
+    shuffled_rows = shuffle_rows(grid)
+    for row in shuffled_rows:
+        print(row)
+    print("end shuffle rows")
+    # shuffled_cols = shuffle_rows(shuffled_rows)
+    # for row in shuffled_cols:
+    #     print(row)
+    # print("end shuffle cols")
+    # shuffled_bands = shuffle_bands(shuffled_cols)
+    # for row in shuffled_bands:
+    #     print(row)
+    # print("end shuffle bands")
+    # permuted_numbers = permute_numbers(shuffled_bands)
+    # for row in permuted_numbers:
+    #     print(row)
+    # print(permute_numbers([
+    #     [1, 2, 3, 4],
+    #     [3, 4, 1, 2],
+    #     [2, 1, 4, 3],
+    #     [4, 3, 2, 1]
+    #     ]))
+    # filled_grid_generator(9)
 
 
 
-def sudoku_solver(starting_grid=None, side_length=None):
+def sudoku_solver(starting_grid=None, side_length=None, debug=False):
     # start_grid, unknown_list, side_l = set_state_before_solve()
 
     #receives the starting grid formatted into an array (start_grid), and also receives the position of each unknown
     # start_grid, unknown_list = starting_grid(side_l)
 
-    print(starting_grid)
+
     if starting_grid is not None:
         start_grid = starting_grid
     else:
@@ -58,10 +91,10 @@ def sudoku_solver(starting_grid=None, side_length=None):
 
         # 
         start_grid = [
-            ['x', 'u', 't', '1'],
-            ['3', 'l', '4', 'd'],
-            ['1', 'c', 'v', '4'],
-            ['x', 'j', 'f', 'y']
+            ['1', '2', '', ''],
+            ['4', '', '', ''],
+            ['', '', '', ''],
+            ['', '', '', '']
         ]
         # start_grid = [
         #     ['a', 'b', '3', '4', '5', 'l', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'],
@@ -168,7 +201,7 @@ def sudoku_solver(starting_grid=None, side_length=None):
         #     ['11', 'q', 'i', '9', '24', '13', 'f', 'w', '17', '4', 'l', 'j', 'h', 's', 'm', '14', 'n', '25', 'p', 'g', '3', 't', '2', 'u', 'v']
         # ]
 
-    unknown_list = start_unknowns(start_grid)
+    unknown_list = start_unknowns(start_grid, debug)
     if len(unknown_list) == 0:
         return start_grid
     
@@ -178,25 +211,31 @@ def sudoku_solver(starting_grid=None, side_length=None):
         side_l = 4
     #for each unknown, it takes out the values that are already in its row/column/box
     sorted_unknowns = get_possible(unknown_list, start_grid, side_l)
-    print("sorted unknowns")
-    print(sorted_unknowns)
+    
     if len(sorted_unknowns[0]["possible"]) == 0:
-        return "cannot solve grid" 
+        return "Grid is unsolvable" 
     # print(sorted_unknowns)
-    solved = solve_sudoku(sorted_unknowns, start_grid)
+    try:
+        solved = solve_sudoku(sorted_unknowns, start_grid)
+    except:
+        return "Grid is unsolvable"
     return solved
     
 
-def start_unknowns(grid):
-    print("within function")
-    print(grid)
+def start_unknowns(grid, debug=False):
+
     unknown = []
+
     for index, row in enumerate(grid):
-        print(row)
         for idx, item in enumerate(row):
-            if item.isalpha():
-                #appends positions of all unknowns to unknownlist, starting from index a to prevent duplicate letters
-                unknown.append([index,row.index(item, idx)])
+            if debug:
+                if item.isalpha():
+                    #appends positions of all unknowns to unknownlist, starting from index a to prevent duplicate letters
+                    unknown.append([index,row.index(item, idx)])
+            else:
+                if item == "":
+                    #appends positions of all unknowns to unknownlist, starting from index a to prevent duplicate letters
+                    unknown.append([index,row.index(item, idx)])
     return unknown
 
 def get_possible(unknown_list, start_grid, l):
@@ -254,11 +293,9 @@ def check_box(grid, position, side_len, possible):
     #iterates through each entry in box
     for entry in range(box_upper_bound, int(box_upper_bound + box_length)):
         for entry2 in range(box_left_bound, int(box_left_bound + box_length)):
-            try:
+            if():
                 #removes the entry from possible
                 possible.remove(int(grid[entry][entry2]))
-            except ValueError:
-                pass
     return possible
 
 #does all checks, rows, cols and boxes
@@ -283,7 +320,6 @@ def generate_layer(start_stack):
     sorted_list = top.next_array
     
     while len(sorted_list) > 0:
-        print("iterated")
         top = start_stack.top
         sorted_list = top.next_array
         
@@ -357,11 +393,10 @@ def stack_to_fill(start_stack, grid):
             "position": current_node.position
         })
         current_node = current_node.prev
-    print(array)
     for pair in array[::-1]:
         position = pair["position"]
         grid[position[0]][position[1]] = str(pair["value"])
-        print(grid[position[0]][position[1]])
+ 
     return grid
 
 def solve_sudoku(sorted_unknowns, grid):
@@ -370,124 +405,150 @@ def solve_sudoku(sorted_unknowns, grid):
     
     end_stack = generate_layer(start_stack)
     node = start_stack.top
-    print("below is nodes")
     while node.prev is not None:
-        print(node)
-        print(node.position)
         node = node.prev
     solved = stack_to_fill(end_stack, grid)
     return solved
 
 def sudoku_generator(side_l, unknown_number):
-    grid = empty_grid_generator(side_length=side_l)
-    unknowns = start_unknowns(grid)
-    print(unknowns)
-    sorted_unknowns = get_possible(unknowns, grid, side_l)
-    print("this is unknowns")
-    print(sorted_unknowns)
-    start_grid = generate_sudoku(sorted_unknowns, unknown_number, grid)
-    return start_grid
+    grid = filled_grid_generator(side_length=side_l)
+    start_puzzle, solved = generate_sudoku_puzzle(grid, side_l, unknown_number)
+    return start_puzzle, solved
 
-def empty_grid_generator(side_length=None):
-    print(side_length)
+def filled_grid_generator(side_length=None):
     if side_length is None:
         side_len = 25
     else:
         side_len = side_length
-
+    box_size = math.sqrt(side_length)
     grid = []
-    for i in range(side_len):
+    for row in range(side_len):
         grid.append([])
-        for _ in range(side_len):
-            grid[i].append('a')
-    print(grid)
+        for col in range(side_len):
+            grid[row].append(int((box_size * (row % box_size) + row // box_size + col) % side_length + 1)) 
     return grid
 
-def generate_sudoku(unknowns, unknown_num, grid):
-    new_stack = sudokuclass.GameState()
-    new_stack.push(next_array=unknowns)
-    end_stack = generate_puzzle_layer(new_stack, unknown_num)
-    solved = stack_to_fill(end_stack, grid)
-    return solved
-
-def generate_puzzle_layer(start_stack, unknown_number):
-    top = start_stack.top
-    sorted_list = top.next_array
+def shuffle_rows(grid):
+    shuffled_rows = []
     
-    while len(sorted_list) > unknown_number:
-        print("iterated")
-        top = start_stack.top
-        sorted_list = top.next_array
-        
-        if len(sorted_list) == unknown_number:
-            return start_stack
-        rand_remove = randint(0, len(sorted_list)-1)
-        print(rand_remove)
-        current_unknown = sorted_list[rand_remove]
-        sorted_list[rand_remove] = sorted_list[0]
-        sorted_list[0] = current_unknown
-        
-        
-        while len(current_unknown["possible"]) == 0:
-            start_stack.pop()
-            top_node = start_stack.top
-            current_unknown = top_node.next_array[0]
-            sorted_list = top_node.next_array
-            
-        
-        possible_list = []
-        for grid in sorted_list[1:]:
-            possible_list.append(
-                {
-                    "position": grid["position"][:],
-                    "possible": grid["possible"][:],
-                    "dependencies": grid["dependencies"][:]
-                }
-            )
-        
-        #remove dependencies
-        rand = randint(0, len(current_unknown["possible"]) - 1)
-        value = current_unknown["possible"][rand]
-        for dependency in current_unknown["dependencies"]:
-            # if current_unknown["position"] == [0,0] or current_unknown["position"] == [0,6]:
-                
-            
-            for possible in possible_list:
-                
-                if possible["position"] == dependency:
-                    try:
-                        possible["possible"].remove(value)
-                    except:
-                        pass
-        current_unknown["possible"].remove(value)
-        
-        possible_list.sort(key=lambda x: len(x["possible"]))
-        start_stack.push(value=value, position=current_unknown["position"], next_array=possible_list)
-    
+    box_length = int(math.sqrt(len(grid)))
+    for i in range(box_length):
+        current_band = []
+        current_band.append([row for index, row in enumerate(grid) if index < box_length * i])
+        shuffle(current_band)
+        shuffled_rows.append(current_band)
+    return shuffled_rows
 
-def board_str_converter(input):
-    if isinstance(input, str):
-        grid = []
+def shuffle_cols(grid):
+    return_grid = []
+    grid_shuffled_cols = grid_to_cols(grid)
+    shuffle(grid_shuffled_cols)
+    
+    for i, _ in enumerate(grid_shuffled_cols):
+        return_grid.append([c[i] for c in grid_shuffled_cols])
+
+    return return_grid
+
+def grid_to_cols(grid):
+    grid_cols = []
+    for i, _ in enumerate(grid):
+        grid_cols.append([r[i] for r in grid])
+    return grid_cols
+
+def permute_numbers(grid):
+    possible_numbers = [e for e in range(1, len(grid) + 1)]
+    shuffle(possible_numbers) #old value is index, new value is shuffled value
+    for _, row in enumerate(grid):
+        for i, value in enumerate(row):
+            new_value = possible_numbers[value - 1] #takes old value as index of shuffled, and sets it to value of shuffled
+            row[i] = new_value
+    return grid
+
+def shuffle_bands(grid):
+    side_l = len(grid)
+    shuffled_bands_grid = []
+    shuffled_grid = []
+    grid_bands_col = grid_to_bands(grid, "col")
+    shuffle(grid_bands_col)
+    
+    for _, band in enumerate(grid_bands_col):
+        for index, value in enumerate(band):
+            try:
+                row_num = index % side_l 
+                shuffled_grid[row_num].append(value)
+            except:
+                shuffled_grid.append([value])
+    grid_bands_row = grid_to_bands(shuffled_grid, "row")
+    shuffle(grid_bands_row)
+    for _, band in enumerate(grid_bands_row):
+        for index, value in enumerate(band):
+            if index % side_l == 0:
+                shuffled_bands_grid.append([value])
+            else:
+                shuffled_bands_grid[-1].append(value)
+    return shuffled_bands_grid
+
+def grid_to_bands(grid, orientation):
+    side_l = math.sqrt(len(grid))
+    grid_bands = []
+    current_band = []
+    if orientation == "col":
+        new_grid = grid_to_cols(grid)
+        for i, row in enumerate(new_grid):
+            current_band = current_band + row
+            if i % side_l == side_l - 1:
+                grid_bands.append(current_band)
+                current_band = []
+        
+    elif orientation == "row":
+        
+        for i, row in enumerate(grid):
+            current_band = current_band + row
+            if i % side_l == side_l - 1:
+                grid_bands.append(current_band)
+                current_band = []
+        
+    return grid_bands
+
+def generate_sudoku_puzzle(grid, side_length, unknown_number):
+    #because there are 4 shuffle functions
+    shuffle_functions = [shuffle_rows, shuffle_cols, shuffle_bands, permute_numbers]
+    for func in shuffle_functions:
+        grid = func(grid)
+    flattened_array = board_list_converter(grid) #have to flatten it so that no deepcopy is needed
+    flattened_array = [str(value) for value in flattened_array]
+    solved_array = flattened_array[:] 
+    for i in range(unknown_number):
+        rand_row = randint(1, side_length-1)
+        rand_col = randint(1, side_length-1)
+        flattened_array[rand_row * side_length + rand_col] = ''
+    return flattened_array, solved_array
+
+        
+
+def board_list_converter(input):
+    grid = []
+    print(input)
+    if isinstance(input[0], str):
+        
         index = -1
         for pos, i in enumerate(input):
             idx = pos % math.sqrt(len(input))
-            print("idx:", idx)
             if idx == 0:
-                print("here")
+
                 index += 1
                 grid.append([])
             grid[index].append(i)
-        print(grid)
-        return grid
-    elif isinstance(input, list):
-        string = ""
+        
+    elif isinstance(input[0], list):
+        
         for index in input:
             for idx in index:
-                string += idx
-        return string
+                grid.append(idx)
+        
     else:
         raise TypeError("input is not right type")
-
+    return grid
 if __name__ == "__main__":    
     main()
 

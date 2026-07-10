@@ -1,8 +1,11 @@
 import pytest
 import sudoku as sudoku
 import sudokuclass as sudokuclass
+
+debug=True
 class Test4x4Grid:
     side_l = 4
+    
     #NEED TO TEST GETTING UNKNOWNS FUNCTION
     def test_get_unknowns4x4(self):
         start_grid = [
@@ -11,7 +14,7 @@ class Test4x4Grid:
             ['2', '1', 'k', 'r'],
             ['4', '3', 'm', 'n']
         ]
-        unknowns = sudoku.start_unknowns(start_grid)
+        unknowns = sudoku.start_unknowns(start_grid, debug=debug)
         assert unknowns == [[2, 2], [2, 3], [3, 2], [3, 3]]
 
     def test_get_unknowns4x42(self):
@@ -21,7 +24,7 @@ class Test4x4Grid:
             ['1', 'c', 'v', '4'],
             ['x', '2', '1', 'y']
         ]
-        unknowns = sudoku.start_unknowns(start_grid)
+        unknowns = sudoku.start_unknowns(start_grid, debug=debug)
         assert unknowns == [[0, 0], [0, 2], [1, 3], [2, 1], [2, 2], [3, 0], [3, 3]]
 
     def test_get_possible_4x4(self):
@@ -75,7 +78,7 @@ class Test4x4Grid:
             ['3', '4', 'k', 'r']
         ]
         
-        assert sudoku.sudoku_solver(grid, self.side_l) == [
+        assert sudoku.sudoku_solver(grid, self.side_l, debug=debug) == [
             ['1', '2', '3', '4'],
             ['4', '3', '2', '1'],
             ['2', '1', '4', '3'],
@@ -90,7 +93,7 @@ class Test4x4Grid:
             ['3', '4', 'k', 'r']
         ]
         
-        solved = sudoku.sudoku_solver(grid, self.side_l)
+        solved = sudoku.sudoku_solver(grid, self.side_l, debug=debug)
         assert solved == [
             ['1', '2', '3', '4'],
             ['4', '3', '1', '2'],
@@ -112,7 +115,7 @@ class Test4x4Grid:
         ]
         
        
-        assert sudoku.sudoku_solver(grid, self.side_l) == [
+        assert sudoku.sudoku_solver(grid, self.side_l, debug=debug) == [
             ['2', '4', '3', '1'],
             ['3', '1', '4', '2'],
             ['1', '3', '2', '4'],
@@ -126,7 +129,7 @@ class Test4x4Grid:
             ['4', '2', '1', '3']
         ]
         
-        assert sudoku.sudoku_solver(grid, self.side_l) == [
+        assert sudoku.sudoku_solver(grid, self.side_l, debug=debug) == [
             ['2', '4', '3', '1'],
             ['3', '1', '4', '2'],
             ['1', '3', '2', '4'],
@@ -147,7 +150,7 @@ class Test9x9Grid:
             ['2', 'l', '7', 'n', '1', 'g', 'i', '3', 'o'],
             ['l', 'e', 't', '2', 'd', '6', '1', 'n', 'q']
         ]
-        unknowns = sudoku.start_unknowns(start_grid)
+        unknowns = sudoku.start_unknowns(start_grid, debug=debug)
         assert unknowns == [[0, 1], [0, 2], [0, 4], [0, 7], [1, 1], [2, 1], [2, 5], [2, 6], [2, 7], [2, 8], [3, 0], [3, 2], [3, 3], [3, 4], [3, 5], [3, 7], [3, 8], [4, 1], [4, 4], [4, 5], [5, 1], [5, 2], [5, 3], [5, 5], [5, 7], [5, 8], [6, 0], [6, 6], [6, 8], [7, 1], [7, 3], [7, 5], [7, 6], [7, 8], [8, 0], [8, 1], [8, 2], [8, 4], [8, 7], [8, 8]]
  
     
@@ -164,7 +167,7 @@ class Test9x9Grid:
             ['8', '1', '2', '6', '5', '9', '4', '3', 'k']
         ]
 
-        unknowns = sudoku.start_unknowns(start_grid)
+        unknowns = sudoku.start_unknowns(start_grid, debug=debug)
         assert sudoku.get_possible(unknowns, start_grid, self.side_l) == [
                 
                 {'position': [0, 8], 'possible': [9], 'dependencies': [[0, 7], [1, 6], [1, 7], [2, 6], [2, 7], [7, 8], [8, 8]]},
@@ -194,7 +197,7 @@ class Test9x9Grid:
             ['8', '1', '2', '6', '5', '9', '4', '3', 'k']
         ]
 
-        unknowns = sudoku.start_unknowns(start_grid)
+        unknowns = sudoku.start_unknowns(start_grid, debug=debug)
         assert sudoku.get_possible(unknowns, start_grid, self.side_l) == [
                 
                 {'position': [0, 8], 'possible': [9], 'dependencies': [[0, 7], [1, 6], [1, 7], [2, 6], [2, 7], [7, 8], [8, 8]]},
@@ -223,7 +226,7 @@ class Test9x9Grid:
             ['8', '1', '2', '6', '5', '9', '4', '3', 'k']
         ]
 
-        unknowns = sudoku.start_unknowns(start_grid)
+        unknowns = sudoku.start_unknowns(start_grid, debug=debug)
         assert sudoku.get_possible(unknowns, start_grid, self.side_l) == [
                 {'position': [0, 8], 'possible': [9], 'dependencies': [[0, 7], [1, 6], [1, 7], [2, 6], [2, 7], [7, 8], [8, 8]]},
                 {'position': [1, 6], 'possible': [7], 'dependencies': [[0, 7], [0, 8], [1, 7], [2, 6], [2, 7]]},
@@ -252,7 +255,7 @@ class Test9x9Grid:
             ['8', '1', '2', '6', '5', '9', '4', '3', 'k']
         ]
         
-        assert sudoku.sudoku_solver(start_grid, self.side_l) == [
+        assert sudoku.sudoku_solver(start_grid, self.side_l, debug=debug) == [
             ['4', '2', '3', '7', '1', '5', '8', '6', '9'],
             ['5', '8', '1', '9', '6', '4', '7', '2', '3'],
             ['7', '9', '6', '3', '2', '8', '1', '4', '5'],
@@ -278,7 +281,7 @@ class Test9x9Grid:
             ['3','a','5','2','b','6','1','c','9']
         ]
         
-        assert sudoku.sudoku_solver(start_grid, self.side_l) == [
+        assert sudoku.sudoku_solver(start_grid, self.side_l, debug=debug) == [
             ['5','3','4','6','7','8','9','1','2'],
             ['6','7','2','1','9','5','3','4','8'],
             ['1','9','8','3','4','2','5','6','7'],
@@ -322,7 +325,7 @@ class Test25x25Grid:
 
         ]
         
-        assert sudoku.sudoku_solver(start_grid, self.side_l) == [
+        assert sudoku.sudoku_solver(start_grid, self.side_l, debug=debug) == [
             ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25'],
             ['6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '1', '2', '3', '4', '5'],
             ['11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
@@ -379,7 +382,7 @@ class Test25x25Grid:
             ['11', 'q', 'i', '9', '24', '13', 'f', 'w', '17', '4', 'l', 'j', 'h', 's', 'm', '14', 'n', '25', 'p', 'g', '3', 't', '2', 'u', 'v']
         ]
 
-        assert sudoku.sudoku_solver(start_grid, self.side_l) == [['9', '12', '10', '18', '7', '17', '4', '14', '6', '8', '19', '20', '21', '22', '23', '1', '11', '24', '25', '5', '15', '2', '13', '16', '3'],
+        assert sudoku.sudoku_solver(start_grid, self.side_l, debug=debug) == [['9', '12', '10', '18', '7', '17', '4', '14', '6', '8', '19', '20', '21', '22', '23', '1', '11', '24', '25', '5', '15', '2', '13', '16', '3'],
 ['8', '20', '22', '19', '6', '1', '5', '24', '25', '11', '3', '7', '13', '10', '2', '12', '15', '16', '18', '9', '21', '4', '23', '14', '17'],
 ['17', '14', '1', '5', '4', '10', '15', '16', '19', '23', '6', '25', '11', '24', '8', '2', '13', '20', '21', '3', '7', '12', '18', '22', '9'],
 ['15', '24', '11', '25', '16', '3', '2', '7', '21', '13', '9', '1', '5', '12', '18', '4', '22', '14', '23', '17', '6', '8', '10', '19', '20'],
@@ -408,14 +411,14 @@ class Test25x25Grid:
         
 
 class TestBoardGridConversion:
-    def test_board_to_string(self):
+    def test_board_to_list(self):
         board = [
             ['2', '4', '3', '1'],
             ['3', '1', '4', '2'],
             ['1', '3', '2', '4'],
             ['4', '2', '1', '3']
         ]
-        assert sudoku.board_str_converter(board) == "2431314213244213"
+        assert sudoku.board_list_converter(board) == ['2', '4', '3', '1', '3', '1', '4', '2', '1', '3', '2', '4', '4', '2', '1', '3']
 
     def test_board_to_string2(self):
         board = [
@@ -424,22 +427,22 @@ class TestBoardGridConversion:
             ['a', '1', '4', '3'],
             ['3', '4', 'a', 'a']
         ]
-        assert sudoku.board_str_converter(board) == "aaaa4aaaa14334aa"
+        assert sudoku.board_list_converter(board) == ['a', 'a', 'a', 'a', '4', 'a', 'a', 'a', 'a', '1', '4', '3', '3', '4', 'a', 'a']
 
-    def test_string_to_board(self):
-        string = '2431314213244213'
+    def test_list_to_board(self):
+        list = ['2', '4', '3', '1', '3', '1', '4', '2', '1', '3', '2', '4', '4', '2', '1', '3']
        
-        assert sudoku.board_str_converter(string) == [
+        assert sudoku.board_list_converter(list) == [
             ['2', '4', '3', '1'],
             ['3', '1', '4', '2'],
             ['1', '3', '2', '4'],
             ['4', '2', '1', '3']
         ]
     
-    def test_string_to_board2(self):
-        string = '24a1aa421aaa4213'
+    def test_list_to_board2(self):
+        list = ['2', '4', 'a', '1', 'a', 'a', '4', '2', '1', 'a', 'a', 'a', '4', '2', '1', '3']
        
-        assert sudoku.board_str_converter(string) == [
+        assert sudoku.board_list_converter(list) == [
             ['2', '4', 'a', '1'],
             ['a', 'a', '4', '2'],
             ['1', 'a', 'a', 'a'],
