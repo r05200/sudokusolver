@@ -13,10 +13,10 @@ def solve_sudoku(board: List=Body(), side_l: int=Body()):
     #turns the board str into a list of lists
     board_list = board_list_converter(board)
     solved = sudoku_solver(starting_grid=board_list, side_length=side_l)
-    if isinstance(solved, str):
-        return solved
-    board_list = board_list_converter(solved)
-    return board_list
+    if(not isinstance(solved, str)):
+        board_list = board_list_converter(solved)
+        return board_list
+    return solved
 
 @router.get('/generate_sudoku')
 def generate_sudoku(side_l: int, unknown: int):
