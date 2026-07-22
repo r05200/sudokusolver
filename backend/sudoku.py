@@ -56,17 +56,23 @@ def sudoku_solver(starting_grid=None, side_length=None, debug=False):
     if starting_grid is not None:
         start_grid = starting_grid
     else:
-            start_grid = [
-  ["1", "2", "3", "4", "5", "s", "d", "f", "j"],
-  ["p", "i", "w", "a", "s", "b", "d", "j", "f"],
-  ["t", "g", "h", "u", "i", "j", "k", "g", "g"],
-  ["z", "q", "v", "w", "l", "r", "t", "j", "y"],
-  ["u", "i", "x", "c", "o", "v", "b", "p", "z"],
-  ["x", "t", "c", "v", "u", "b", "i", "n", "q"],
-  ["y", "u", "m", "a", "e", "r", "s", "d", "e"],
-  ["f", "j", "g", "c", "h", "j", "h", "k", "l"],
-  ["q", "o", "p", "i", "w", "e", "r", "t", "j"]
-]
+#             start_grid = [
+#   ["1", "2", "3", "4", "5", "s", "d", "f", "j"],
+#   ["s", "i", "w", "a", "s", "b", "d", "j", "f"],
+#   ["t", "g", "p", "u", "i", "j", "k", "g", "g"],
+#   ["z", "q", "v", "w", "l", "r", "t", "j", "y"],
+#   ["u", "i", "x", "c", "o", "v", "b", "p", "z"],
+#   ["x", "t", "c", "v", "u", "b", "i", "n", "q"],
+#   ["y", "u", "m", "a", "e", "r", "s", "d", "e"],
+#   ["f", "j", "g", "c", "h", "j", "h", "k", "l"],
+#   ["q", "o", "p", "i", "w", "e", "r", "t", "j"]
+# ]
+        start_grid = [
+            ['1', '2', '3', '4'],
+            ['3', '4', '1', '2'],
+            ['2', '1', 'k', 'r'],
+            ['4', '3', 'm', 'n']
+        ]
     
     #For debug, adding test case
         # start_grid = [
@@ -217,6 +223,9 @@ def sudoku_solver(starting_grid=None, side_length=None, debug=False):
     #for each unknown, it takes out the values that are already in its row/column/box
     sorted_unknowns = get_possible(unknown_list, start_grid, side_l)
     # print(sorted_unknowns)
+    if sorted_unknowns is None:
+        return "Grid is unsolvable"
+
     if len(sorted_unknowns[0]["possible"]) == 0:
         return "Grid is unsolvable" 
     # print(sorted_unknowns)
@@ -250,7 +259,9 @@ def get_possible(unknown_list, start_grid, l):
         #checks all cols/rows/boxes and removes them from guessList
         # print(pos)
         print(pos)
-        z = check_all(start_grid, pos, l, guess_list)
+        z = check_all(start_grid, pos, guess_list)
+        if z is None:
+            return z
         dependencies = []
         for position in unknown_list:
             if check_dependencies(pos, position, l) and pos != position:
@@ -267,26 +278,31 @@ def get_possible(unknown_list, start_grid, l):
     
     return temp_list
 
-def check_row(grid, row, side_len, possible):
-    #removes values that are in the row, by iterating through each column
-    for col in list(range(side_len)):
-        item = grid[row][col] 
-        if(item.isnumeric()):
-            if(int(item) in possible):
-                possible.remove(int(item))
-            else:
-                return 
-            pass
+def check_row(grid, row, possible):
+    
+    all_nums = [grid[row][col] for col in range(len(grid)) if grid[row][col].isnumeric()]
+    print("this is all nums")
+    print(all_nums)
 
+    #removes values that are in the row, by iterating through each column
+    for index, num in enumerate(all_nums):
+        if num in all_nums[index+1:]:
+            print("index")
+            print(index)
+            print(all_nums.index(num, index))
+            print(all_nums)
+            print("this is duplicated: ", num)
+            return None
+    for value in all_nums:
+        if(int(value) in possible):
+            possible.remove(int(value))
     return possible
 
 def check_col(grid, col, possible):
-    all_nums = [grid[row][col] for row in range(9) if grid[row][col].isnumeric()]
+    all_nums = [grid[row][col] for row in range(len(grid)) if grid[row][col].isnumeric()]
     for index, num in enumerate(all_nums):
-        if all_nums.index(num, index):
-            return 
-    print("ere are all nums")
-    print(all_nums)
+        if num in all_nums[index+1:]:
+            return None
     #removes values that are in the column, by iterating through each row
     for value in all_nums:
         if(int(value) in possible):
@@ -294,9 +310,10 @@ def check_col(grid, col, possible):
         # print("removed in check col with col" + str(row) + str(col)+ str(grid[row][col]))
     return possible
 
-def check_box(grid, position, side_len, possible):
+def check_box(grid, position, possible):
+    all_nums = []
     #get box length
-    box_length = math.sqrt(side_len)
+    box_length = math.sqrt(len(grid))
     #determine left bound by integer dividing it by box_length, which moves it to the closest bound of the box
     box_left_bound = int(position[1] // box_length * box_length)
     #determine upper bound using same thing
@@ -304,17 +321,36 @@ def check_box(grid, position, side_len, possible):
     #iterates through each entry in box
     for entry in range(box_upper_bound, int(box_upper_bound + box_length)):
         for entry2 in range(box_left_bound, int(box_left_bound + box_length)):
-            if(grid[entry][entry2].isnumeric() and int(grid[entry][entry2]) in possible):
+            value = grid[entry][entry2]
+            if(value.isnumeric()):
+                if value in all_nums:
+                    return None
+                all_nums.append(value)
                 #removes the entry from possible
-                possible.remove(int(grid[entry][entry2]))
+    
+    for num in all_nums:
+
+        if int(num) in possible:
+            possible.remove(int(num))
     return possible
 
 #does all checks, rows, cols and boxes
-def check_all(grid, pos, side_len, guess_list):
-    p = check_col(grid, pos[1], side_len, guess_list) if check_col(grid, pos[1], side_len, guess_list) else None
-    t = check_row(grid, pos[0], side_len, p) if p else None
-    k = check_box(grid, pos, side_len, t) if t else None
-    return k if k else "Grid is unsolvable"
+def check_all(grid, pos, guess_list):
+    print("pos: ")
+    print(pos)
+    p = check_col(grid, pos[1], guess_list) if check_col(grid, pos[1], guess_list) else None
+    print(p)
+    if p is None:
+        for i in range(3):
+            print("P IS NONE!!!!")
+    t = check_row(grid, pos[0], p) if p else None
+    print(t)
+    if t is None:
+        for i in range(3):
+            print("T IS NONE!!!!")
+    k = check_box(grid, pos, t) if t else None
+    print(k)
+    return k
 
 #check whether the 2nd cell is dependent on the first, could be put after sorted_unknowns for more efficiency
 def check_dependencies(pos1, pos2, side_l):
