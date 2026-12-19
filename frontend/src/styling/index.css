@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
-.grid-edge {
-  @apply border-l border-r;
+@theme {
+  --color-nav-button: #22a3c2;
+  --color-nav-button-hover: #1d95b2;
 }
 
-.grid-row {
-  @apply border-b;
+nav a.bg-nav-button:hover {
+  background-color: var(--color-nav-button-hover);
 }
+

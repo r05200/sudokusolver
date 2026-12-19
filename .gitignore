@@ -12,9 +12,9 @@ frontend/yarn-error.log*
 frontend/pnpm-debug.log*
 frontend/lerna-debug.log*
 
-frontend/node_modules
+node_modules
 frontend/dist
-frrontend/dist-ssr
+frontend/dist-ssr
 frontend/*.local
 
 # Editor directories and files
