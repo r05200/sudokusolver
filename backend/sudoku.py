@@ -578,9 +578,13 @@ def generate_sudoku_puzzle(grid, side_length, unknown_number):
     flattened_array = board_list_converter(grid) #have to flatten it so that no deepcopy is needed
     flattened_array = [str(value) for value in flattened_array]
     solved_array = flattened_array[:] 
-    for i in range(unknown_number):
-        rand_row = randint(1, side_length-1)
-        rand_col = randint(1, side_length-1)
+    blank_count = min(unknown_number, side_length * side_length)
+    blanked = set()
+    while len(blanked) < blank_count:
+        rand_row = randint(0, side_length-1)
+        rand_col = randint(0, side_length-1)
+        blanked.add((rand_row, rand_col))
+    for rand_row, rand_col in blanked:
         flattened_array[rand_row * side_length + rand_col] = ''
     return flattened_array, solved_array
 
